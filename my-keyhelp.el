@@ -24,11 +24,12 @@
 ;; Code
 
 (use-package which-key
+  :defer 5
   :ensure t
   :commands which-key-mode
-  :defer 60
-  :diminish ""
+  :diminish "⌨"
   :config
+  (setq which-key-use-C-h-commands nil) ; use embark
   (which-key-mode))
 
 (use-package helpful

@@ -180,10 +180,6 @@
   ;; Optionally configure the narrowing key.
   ;; Both < and C-+ work reasonably well.
   (setq consult-narrow-key "<") ;; (kbd "C-+")
-
-  ;; Optionally make narrowing help available in the minibuffer.
-  ;; You may want to use `embark-prefix-help-command' or which-key instead.
-  ;; (define-key consult-narrow-map (vconcat consult-narrow-key "?") #'consult-narrow-help)
 )
 
 
@@ -216,6 +212,7 @@
   :init
 
   ;; Optionally replace the key help with a completing-read interface
+  ;; need to tweak which-key to stop it messing with the prefix-help-command
   (setq prefix-help-command #'embark-prefix-help-command)
 
   :config
