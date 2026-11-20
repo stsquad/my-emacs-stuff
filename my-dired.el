@@ -47,6 +47,8 @@
 (use-package dired
   :commands dired
   :hook (dired-mode . my-dired-enable-recursive-delete)
+  :bind (:map dired-mode-map
+              ("C-x t" . casual-dired-tmenu))
   :config (setq dired-dwim-target t))
 
 (use-package dired-async

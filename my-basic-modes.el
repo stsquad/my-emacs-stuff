@@ -83,11 +83,8 @@
 ;; will do).
 (use-package casual
   :ensure t
-  :requires (bookmark dired esh-mode)
   :bind ((:map bookmark-bmenu-mode-map
                ("C-x t" . casual-bookmarks-tmenu))
-         (:map dired-mode-map
-               ("C-x t" . casual-dired-tmenu))
          (:map eshell-mode-map
                ("C-x t" . casual-eshell-tmenu))))
 
