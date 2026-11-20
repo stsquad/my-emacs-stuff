@@ -29,10 +29,9 @@
 ;; for it.
 (defun my-git-project-finder (dir)
   "Integrate .git from DIR into project roots."
-  (let ((dotgit (locate-dominating-file dir ".git")))
-    (when dotgit
-         (cons 'transient
-               (file-name-directory (expand-file-name dotgit))))))
+  (when-let ((dotgit (locate-dominating-file dir ".git")))
+    (cons 'transient
+          (file-name-directory (expand-file-name dotgit)))))
 
 (add-hook 'project-find-functions 'my-git-project-finder)
 
