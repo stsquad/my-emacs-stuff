@@ -211,10 +211,9 @@ We need to fish it out from the returned page like savages.")
 (defun my-ssh-to-server ()
   "Login to a server mentioned in buffer."
   (interactive)
-  (let ((host (my-capture-login)))
-    (when host
-      (shell-command-to-string
-       (format "tmux new-window -a -n %s 'ssh %s'" host host)))))
+  (when-let ((host (my-capture-login)))
+    (shell-command-to-string
+     (format "tmux new-window -a -n %s 'ssh %s'" host host))))
 
 (use-package circe
   :ensure t

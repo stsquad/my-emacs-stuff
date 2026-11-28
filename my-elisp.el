@@ -22,9 +22,8 @@
 (defun my-elisp-compile-buffer ()
   "Compile the current buffer."
   (interactive)
-  (let ((bfn (buffer-file-name)))
-    (when bfn
-        (byte-compile-file bfn))))
+  (when-let ((bfn (buffer-file-name)))
+    (byte-compile-file bfn)))
 
 (use-package eldoc
   :commands eldoc-mode

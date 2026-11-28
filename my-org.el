@@ -287,15 +287,13 @@ By default this is in review.org/Review Comments but can be overridden"
 (defun my-org-locate-review-comments (subject)
   "Locate review comments in review buffer pertaining to `SUBJECT'."
   (interactive)
-  (let ((data (my-org-get-review-data subject)))
-    (when data
-      (cdr (assoc :location (car data))))))
+  (when-let ((data (my-org-get-review-data subject)))
+    (cdr (assoc :location (car data)))))
 
 (defun my-org-find-review-comments (subject)
   "Return links to comments pertaining to `SUBJECT'."
-  (let ((data (my-org-get-review-data subject)))
-    (when data
-      (cdr (assoc :org-link (car data))))))
+  (when-let ((data (my-org-get-review-data subject)))
+    (cdr (assoc :org-link (car data)))))
 
 ;; Clocking behaviour
 (use-package org-clock
@@ -373,18 +371,17 @@ By default this is in review.org/Review Comments but can be overridden"
   "Jump to the relevant section of the org-file unless NOJUMP is t.
 Return the filespec of the jump."
   (interactive)
-  (let* ((head (magit-git-string "log" "--pretty=%s" "HEAD^.."))
-         (link (my-org-locate-review-comments head)))
-    (when link
-      (let ((buf (car link))
-            (pos (cdr link)))
-      (if nojump
-          (format "%s:%d" buf pos)
-        (switch-to-buffer-other-window buf)
-        (goto-char pos)
-        (save-excursion
-          (org-up-heading-safe)
-          (org-fold-show-entry)))))))
+  (when-let* ((head (magit-git-string "log" "--pretty=%s" "HEAD^.."))
+              (link (my-org-locate-review-comments head))
+              (buf (car link))
+              (pos (cdr link)))
+    (if nojump
+        (format "%s:%d" buf pos)
+      (switch-to-buffer-other-window buf)
+      (goto-char pos)
+      (save-excursion
+        (org-up-heading-safe)
+        (org-fold-show-entry)))))
 
 (use-package org
   :ensure t

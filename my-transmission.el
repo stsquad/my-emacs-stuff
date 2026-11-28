@@ -70,10 +70,9 @@ Returns the line as a string."
 (defun my-add-first-elfeed-enclosure-to-transmission ()
   "Queue the first enclosure (if it is a torrent)."
   (interactive)
-  (let ((torrent (or (my-snarf-first-elfeed-enclosure-as-link)
-                     (elfeed-entry-link elfeed-show-entry))))
-    (when torrent
-      (transmission-add torrent))))
+  (when-let ((torrent (or (my-snarf-first-elfeed-enclosure-as-link)
+                          (elfeed-entry-link elfeed-show-entry))))
+    (transmission-add torrent)))
 
 (defvar my-transmission-current-status
   ""

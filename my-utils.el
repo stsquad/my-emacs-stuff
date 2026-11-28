@@ -117,13 +117,12 @@ Save password if `CACHE' is non nil."
 ;; Use auth to fetch pass keys instead of our hand-hacked solution
 (defun my-pass-auth-helper (key)
   "Fetch password for `key' via auth."
-  (let ((pfunc (plist-get
-                (car
-                 (auth-source-search
-                  :host key))
-                :secret)))
-    (when pfunc
-      (funcall pfunc))))
+  (when-let ((pfunc (plist-get
+                     (car
+                      (auth-source-search
+                       :host key))
+                     :secret)))
+    (funcall pfunc)))
 
 ;;
 ;; Bit extraction utils

@@ -134,15 +134,14 @@ called with `PREFIX' we include Message-Id tags."
     (when my-b4-current-results-buffer
       (my-commit-update-with-b4 t prefix))
     (when title
-      (let ((tags (my-org-find-review-tags title "DONE")))
-        (when tags
-          (save-excursion
-            (goto-char (point-min))
-            (while (re-search-forward my-dco-tag-re (point-max) t))
-            (beginning-of-line 2)
-            (insert (mapconcat 'identity tags "\n"))
-            (insert "\n")
-            (message "Added %d tags to buffer" (length tags))))))))
+      (when-let ((tags (my-org-find-review-tags title "DONE")))
+        (save-excursion
+          (goto-char (point-min))
+          (while (re-search-forward my-dco-tag-re (point-max) t))
+          (beginning-of-line 2)
+          (insert (mapconcat 'identity tags "\n"))
+          (insert "\n")
+          (message "Added %d tags to buffer" (length tags)))))))
 
 (defun my-git-check-for-updates-with-b4 (subject &optional id inc-msg-id)
   "Get tags for `SUBJECT' from message `ID' or `my-b4-current-results-buffer'."
@@ -335,13 +334,12 @@ If `PREFIX' > 16 then pass the buffer to ellama to query."
         (call-interactively 'ellama-ask-about)))
      (t
       (with-current-buffer buffer-name
-        (let* ((default (format "%s.txt" (string-replace "/" "_" head)))
-               (filename (read-file-name
-                          "Enter filename for archive:" nil
-                          default nil default)))
-          (when filename
-            (write-file (expand-file-name filename))
-            (message "Archived to %s" filename))))))))
+        (when-let* ((default (format "%s.txt" (string-replace "/" "_" head)))
+                    (filename (read-file-name
+                               "Enter filename for archive:" nil
+                               default nil default)))
+          (write-file (expand-file-name filename))
+          (message "Archived to %s" filename)))))))
 
 ;; Applying Patches Workflow
 ;;

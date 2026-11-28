@@ -38,11 +38,10 @@
                       (buffer-string)))
           (insert "\n*End of File*\n\n")))
 
-      (let ((filename (read-file-name "Enter filename for archive:"
-                                        nil "archive.txt" nil)))
-        (when filename
-          (write-file (expand-file-name filename))
-          (message "Archived to %s" filename))))))
+      (when-let ((filename (read-file-name "Enter filename for archive:"
+                                           nil "archive.txt" nil)))
+        (write-file (expand-file-name filename))
+        (message "Archived to %s" filename)))))
 
 (use-package dired
   :commands dired

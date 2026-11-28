@@ -10,10 +10,9 @@
 
 (use-package ispell
   :config
-  (let ((spell-path (which-lookup '("aspell" "ispell")))) ; aspell is preferred
-    (when spell-path
-      (setq ispell-program-name spell-path
-            ispell-dictionary "british"))))
+  (when-let ((spell-path (which-lookup '("aspell" "ispell")))) ; aspell is preferred
+    (setq ispell-program-name spell-path
+          ispell-dictionary "british")))
 
 (use-package flyspell
   :commands (flyspell-mode flyspell-prog-mode)
