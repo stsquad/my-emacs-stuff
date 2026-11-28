@@ -211,9 +211,9 @@ right before the index but currently there is no hook for that."
          (id (or (mu4e-message-field-raw msg :in-reply-to)
                  (mu4e-message-field-raw msg :message-id))))
     (when (> (length id) 0)
-      (mu4e-headers-search (format "i:%s" (s-replace-all '(("<" . "")
-                                                           (">" . ""))
-                                                         id))))))
+      (mu4e-search (format "i:%s" (s-replace-all '(("<" . "")
+                                                   (">" . ""))
+                                                 id))))))
 
 ;; Set default directory when viewing messages
 (defvar my-mailing-list-dir-mapping
