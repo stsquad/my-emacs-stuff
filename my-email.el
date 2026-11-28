@@ -727,6 +727,11 @@ Groups: 1:subject, 2:revision, 3: patch number. ")
   (interactive)
   (my-git-fetch-and-apply-via-b4 (my-mu4e-kill-message-id 't)))
 
+(defun mu4e-action-git-cherrypick-b4 (msg)
+  "Cherry-pick the single patch at point via b4 with trailers."
+  (interactive)
+  (my-git-fetch-and-apply-via-b4 (my-mu4e-kill-message-id 't) '("-P" "_")))
+
 (defun mu4e-action-setup-reword-b4 (msg)
   "Find the Message-Id in the buffer and pass to b4 to learn commits"
   (interactive)
@@ -934,6 +939,7 @@ patches."
             '(("gapply git patches" . mu4e-action-git-apply-patch)
               ("mgit am patch" . mu4e-action-git-apply-mbox)
               ("bb4 am patch" . mu4e-action-git-apply-b4)
+              ("pb4 cherry-pick single patch" . mu4e-action-git-cherrypick-b4)
               ("ssetup reword list with b4" . mu4e-action-setup-reword-b4)
               ("crun checkpatch script" . my-mu4e-action-run-check-patch)
               ("lgrab santised lore archive" . my-mu4e-grab-lore-mbox)

@@ -380,23 +380,37 @@ bother asking for the git tree again (useful for bulk actions)."
       (if signoff "--signoff" "")
       (shell-quote-argument file)))))
 
-(defun my-git-fetch-and-apply-via-b4 (id)
-  "Fetch `id' via the b4 tool and apply it."
-  (interactive "sMessage-id:")
-  (with-temp-buffer
-    (call-process "b4" nil t t "am" "-i" "-S" id)
-    (goto-char 0)
-    (when (re-search-forward
+(defun my-git-fetch-and-apply-via-b4 (id &optional extra-args)
+  "Fetch `id' via the b4 tool and apply it.
+If called with a prefix arg, or if `EXTRA-ARGS' is non-nil, prompt for
+or pass additional options to b4 (e.g. \"-P _\" or \"-P 1,3\")."
+  (interactive
+   (list (read-string "Message-id: ")
+         (when current-prefix-arg
+           (read-string "b4 am options: " "-P "))))
+  (let* ((extra (or extra-args
+                    (when current-prefix-arg
+                      (read-string "b4 am options: " "-P "))))
+         (extra-list (cond
+                      ((listp extra) extra)
+                      ((stringp extra) (split-string-and-unquote extra))
+                      (t nil)))
+         (args (append '("am" "-i" "-S") extra-list (list id))))
+    (with-temp-buffer
+      (apply #'call-process "b4" nil t t args)
+      (goto-char (point-min))
+      (if (re-search-forward
            (rx (: "git am "
-                  (group (one-or-more (not space)) ".mbx"))))
-      (let ((mbox (match-string-no-properties 1))
-            (need-sob nil))
-        (with-temp-buffer
-          (insert-file-contents mbox)
-          (setq need-sob (not (my-check-for-my-signoff))))
-        (my-git-apply-mbox mbox need-sob)
-        (message "applied %s" mbox)
-        (delete-file mbox)))))
+                  (group (one-or-more (not space)) ".mbx"))) nil t)
+          (let ((mbox (match-string-no-properties 1))
+                (need-sob nil))
+            (with-temp-buffer
+              (insert-file-contents mbox)
+              (setq need-sob (not (my-check-for-my-signoff))))
+            (my-git-apply-mbox mbox need-sob)
+            (message "applied %s" mbox)
+            (delete-file mbox))
+        (message "b4 failed: %s" (string-trim (buffer-string)))))))
 
 (defun my-grab-lore-mbox-from-b4 (id)
   (interactive "sMessage-id:")
