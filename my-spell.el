@@ -27,7 +27,7 @@
   (flyspell-mode 1))
 
 (defun my-highlight-non-possessive-its ()
-  "Turn on hi-lock mode for any (potentially incorrect) usage of it's"
+  "Turn on hi-lock mode for any (potentially incorrect) usage of it's."
   (interactive)
   (hi-lock-face-phrase-buffer "it's"))
 
