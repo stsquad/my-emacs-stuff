@@ -134,18 +134,18 @@ variable `buffer-file-name'."
   (when (not directory)
     (setq directory (or default-directory buffer-file-name)))
 
-  (let ((is-git-dir (locate-dominating-file directory ".git")))
-    (if (and is-git-dir (file-directory-p is-git-dir))
-        (let ((default-directory directory)
-              (initial (my-get-initial-string)))
-          (cond
-           ((functionp 'consult-git-grep)
-            (funcall-interactively #'consult-git-grep is-git-dir initial))
-           ((functionp 'counsel-git-grep)
-            (call-interactively #'my-counsel-git-grep t (vector initial)))
-           (t
-            (call-interactively #'vc-git-grep initial))))
-      (call-interactively (key-binding (kbd "<f6>")) t (vector directory)))))
+  (if-let* ((is-git-dir (locate-dominating-file directory ".git"))
+            ((file-directory-p is-git-dir)))
+      (let ((default-directory directory)
+            (initial (my-get-initial-string)))
+        (cond
+         ((functionp 'consult-git-grep)
+          (funcall-interactively #'consult-git-grep is-git-dir initial))
+         ((functionp 'counsel-git-grep)
+          (call-interactively #'my-counsel-git-grep t (vector initial)))
+         (t
+          (call-interactively #'vc-git-grep initial))))
+    (call-interactively (key-binding (kbd "<f6>")) t (vector directory))))
 
 (global-set-key (kbd "<f5>") 'my-project-find)
 
