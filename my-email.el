@@ -142,23 +142,21 @@ all mu4e buffers and allow ivy selection of them."
       (push (propertize (format "mu4e menu")
                         'buffer (get-buffer "*mu4e-main*")) collection)
       ;; What are we reading
-      (let ((view (or (get-buffer "*mu4e-view*")
-                      (get-buffer "*mu4e-article*")
-                      (get-buffer "*Article*"))))
-        (when view
-          (push (propertize
-                 (format "reading:%s"
-                         (with-current-buffer view
-                           (mu4e-message-field-at-point :subject)))
-                 'buffer view) collection)))
+      (when-let ((view (or (get-buffer "*mu4e-view*")
+                           (get-buffer "*mu4e-article*")
+                           (get-buffer "*Article*"))))
+        (push (propertize
+               (format "reading:%s"
+                       (with-current-buffer view
+                         (mu4e-message-field-at-point :subject)))
+               'buffer view) collection))
       ;; What are we searching
-      (let ((headers (get-buffer "*mu4e-headers*")))
-        (when headers
-          (push (propertize
-                 (format "mu4e headers:%s"
-                         (with-current-buffer headers
-                           mu4e--search-last-query))
-                 'buffer headers) collection)))
+      (when-let ((headers (get-buffer "*mu4e-headers*")))
+        (push (propertize
+               (format "mu4e headers:%s"
+                       (with-current-buffer headers
+                         mu4e--search-last-query))
+               'buffer headers) collection))
 
       ;; What are we composing
       (--each (buffer-list)
@@ -294,12 +292,12 @@ Useful for replies and drafts")
 (defun my-set-compose-directory ()
   "Switch the `default-directory' when composing an email."
   (interactive)
-  (let ((dir
-         (--first (and (stringp it) (file-directory-p it))
-          (--map
-           (assoc-default it my-mail-address-mapping 's-contains-p)
-           (my-get-gnus-emails)))))
-    (when dir (setq default-directory dir))))
+  (when-let ((dir
+              (--first (and (stringp it) (file-directory-p it))
+               (--map
+                (assoc-default it my-mail-address-mapping 's-contains-p)
+                (my-get-gnus-emails)))))
+    (setq default-directory dir)))
 
 (defun my-search-code-from-email ()
   "Search code depending on email."
@@ -435,11 +433,10 @@ If `PREFIX' > 16 then pass the buffer to ellama to query."
         (call-interactively 'ellama-ask-about)))
      (t
       (with-current-buffer archive-buffer
-        (let ((filename (read-file-name "Enter filename for archive:"
-                                        nil "archive.txt" nil)))
-          (when filename
-            (write-file (expand-file-name filename))
-            (message "Archived to %s" filename))))))))
+        (when-let ((filename (read-file-name "Enter filename for archive:"
+                                             nil "archive.txt" nil)))
+          (write-file (expand-file-name filename))
+          (message "Archived to %s" filename)))))))
 
 (defvar my-mu4e-line-without-quotes-regex
   (rx (: bol (not (any ">"))))
@@ -562,9 +559,8 @@ If `PREFIX' > 16 then pass the buffer to ellama to query."
 (defun my-mu4e-jump-to-message()
   "Jump to referenced message in text."
   (interactive)
-  (let ((msgid (my-commit-kill-message-id)))
-    (when msgid
-      (mu4e-view-message-with-message-id msgid))))
+  (when-let ((msgid (my-commit-kill-message-id)))
+    (mu4e-view-message-with-message-id msgid)))
 
 
 (defun my-mu4e-view-copy-reference ()
@@ -714,13 +710,12 @@ Groups: 1:subject, 2:revision, 3: patch number. ")
     (when (string-match my-extract-patch-title subj)
       (let ((title (match-string-no-properties 1 subj))
             (default-directory (read-directory-name "Project:")))
-        (let ((result (magit-git-string
-                       "log" "origin/master" "--no-merges" "--oneline"
-                       "--grep" title)))
-          (if result
-              (when (yes-or-no-p (format "Visit:%s?" result))
-                (magit-show-commit (car (split-string result))))
-            (message "no commit found :-(")))))))
+        (if-let ((result (magit-git-string
+                          "log" "origin/master" "--no-merges" "--oneline"
+                          "--grep" title)))
+            (when (yes-or-no-p (format "Visit:%s?" result))
+              (magit-show-commit (car (split-string result))))
+          (message "no commit found :-("))))))
 
 (defun my-mu4e-search-for-id ()
   "Find the Message-Id in the buffer and search for it."
@@ -744,10 +739,9 @@ Groups: 1:subject, 2:revision, 3: patch number. ")
 (defun my-mu4e-search-from (&optional edit)
   "Find msgs from author of the message, optionally EDIT the search."
   (interactive "P")
-  (let ((from (mu4e-message-field-at-point ':from)))
-    (when from
-      (mu4e-headers-search
-       (format "f:%s" (plist-get (car from) :email)) nil edit))))
+  (when-let ((from (mu4e-message-field-at-point ':from)))
+    (mu4e-headers-search
+     (format "f:%s" (plist-get (car from) :email)) nil edit)))
 
 ;;
 ;; Patch application via marking
