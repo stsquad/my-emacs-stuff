@@ -23,32 +23,36 @@
 (require 'use-package)
 (require 'my-flycheck)
 
+;; https://stackoverflow.com/questions/2905575/emacs-pass-arguments-to-inferior-python-shell-during-buffer-evaluation
+(defun my-python-send-buffer-with-my-args (args)
+  (interactive "sPython arguments: ")
+  (let ((source-buffer (current-buffer)))
+    (with-temp-buffer
+      (insert "import sys; sys.argv = '''" args "'''.split()\n")
+      (insert-buffer-substring source-buffer)
+      (python-shell-send-buffer t))))
+
+(defun my-return-source-if-in-qemu-tree()
+  "Return the root of source when in QEMU code."
+  (when-let ((src (expand-file-name (locate-dominating-file default-directory ".git"))))
+    (if (file-exists-p (concat src "/qemu-options.hx"))
+        src)))
+
+(defun my-set-qemu-python-path()
+  "Set local python environment for QEMU."
+  (when-let ((root (my-return-source-if-in-qemu-tree)))
+    (setq-local process-environment (copy-sequence process-environment))
+    (setenv "PYTHONPATH" (concat (expand-file-name "python" root) ":"
+                                 (expand-file-name "tests/functional" root)))))
+
 (use-package python
+  :bind (:map python-mode-map
+              ("C-c C-a" . my-python-send-buffer-with-my-args))
+  :hook ((python-mode python-ts-mode) . my-set-qemu-python-path)
   :config
   (setq python-shell-interpreter "python3"
         python-shell-interpreter-args "-i"))
 
-(use-package elpy
-  :disabled t
-  :commands elpy-enable
-  :after (python flycheck)
-  :init (elpy-enable)
-  :config
-  (setq elpy-rpc-backend "jedi"
-        elpy-rpc-project-specific 't
-        elpy-rpc-python-command "python3"
-        ; work around native-compile bug
-        elpy-rpc-pythonpath (file-name-directory (locate-library "elpy.el" t))
-        elpy-rpc-virtualenv-path 'system
-        elpy-modules (delq 'elpy-module-flymake elpy-modules))
-  (eval-after-load 'flycheck-mode
-    (when (fboundp 'flycheck-tip-cycle)
-      (define-key elpy-mode-map (kbd "C-c C-n")
-        'flycheck-tip-cycle))))
-
-;; elpy can be enabled better on demand surely?
-;; TODO - automode alist
-;;(add-hook 'python-mode-hook #'(lambda () (require 'my-python-mode)))
 
 (provide 'my-python)
 ;;; my-python.el ends here
